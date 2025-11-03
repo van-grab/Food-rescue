@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Food Rescue Demo</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Inter font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Use Inter as the default font */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Simple SVG for the icons to match the screenshot */
+        .icon-svg {
+            width: 24px;
+            height: 24px;
+            /* Removed 'fill: currentColor' as we'll use stroke-based icons */
+            stroke-width: 1.5px;
+        }
+        /* Hide scrollbar for the mobile content */
+        .mobile-content::-webkit-scrollbar {
+            display: none;
+        }
+        .mobile-content {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        
+        /* Animation for the modal sliding up */
+        @keyframes slide-up {
+            from {
+                transform: translateY(100%);
+            }
+            to {
+                transform: translateY(0);
+            }
+        }
+        .animate-slide-up {
+            animation: slide-up 0.3s ease-out;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col items-center justify-center p-4">
+
+    <!-- Control Button to Start/Restart the Demo -->
+    <button id="start-demo-btn" class="bg-blue-600 text-white font-bold py-3 px-6 rounded-lg mb-4 shadow-lg hover:bg-blue-700 transition">
+        Start Demo Flow
+    </button>
+
+    <!-- Mobile Viewport Simulation -->
+    <div class="w-full max-w-[375px] h-[812px] bg-white border-2 border-gray-800 rounded-3xl shadow-2xl overflow-hidden relative">
+        <div class="flex flex-col h-full">
+            
+            <!-- 1. Header -->
+            <div class="flex justify-between items-center p-4 border-b border-gray-200">
+                <!-- Back Arrow -->
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="icon-svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+                </svg>
+                <span class="font-bold text-lg">GF-271</span>
+                <!-- Right Icons -->
+                <div class="flex items-center space-x-3">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="icon-svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
+                    </svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="icon-svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.211-.99-.55-1.348l-3.154-3.154a2.25 2.25 0 00-3.182 0l-.99.99a16.5 16.5 0 01-7.14-7.14l.99-.99a2.25 2.25 0 000-3.182L5.59.55A2.25 2.25 0 004.242 0H2.25z" />
+                    </svg>
+                    <!-- FIXED ICON: Replaced the chat icon with the correct "more" icon -->
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="icon-svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 12a.75.75 0 11-1.5 0 .75.75 0 011.5 0zM12.75 12a.75.75 0 11-1.5 0 .75.75 0 011.5 0zM18.75 12a.75.75 0 11-1.5 0 .75.75 0 011.5 0z" />
+                    </svg>
+                </div>
+            </div>
+
+            <!-- 2. Main Content (Scrollable) -->
+            <div class="flex-1 overflow-y-auto pb-6 mobile-content bg-gray-50">
+                <!-- Status -->
+                <div class="p-4 bg-white">
+                    <!-- THIS IS THE TAG THAT WILL CHANGE -->
+                    <div id="status-tag-wrapper">
+                        <h1 id="order-status-tag" class="text-red-600 font-bold text-lg mb-1">
+                            Cancelled
+                        </h1>
+                    </div>
+                    <span id="order-status-time" class="text-gray-500 text-sm">
+                        Oct 25, Sat, 18:43
+                    </span>
+                    
+                    <!-- Info Box -->
+                    <div id="compensation-box" class="mt-4 bg-blue-50 p-3 rounded-lg flex space-x-2 transition-all duration-300">
+                        <svg id="compensation-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="icon-svg text-blue-500 flex-shrink-0 mt-0.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <div>
+                            <span id="compensation-text" class="text-gray-800 text-sm">Since this order wasn't cancelled by you, you can request compensation before Oct 26, Sun, 18:43.</span>
+                            <a id="compensation-link" href="#" class="text-blue-600 font-semibold text-sm block">Request Compensation &rarr;</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Spacer -->
+                <div class="h-3 bg-gray-50"></div>
+
+                <!-- Order Details -->
+                <div class="bg-white p-4">
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="text-gray-900 font-semibold">Order ID</span>
+                        <div class="flex items-center space-x-2">
+                            <span class="text-gray-600 text-sm">A-8HGJICEWWM7UAV</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="icon-svg w-5 h-5 text-gray-500">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184" />
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <!-- CUSTOMER NAME WILL CHANGE HERE -->
+                        <h2 id="customer-name" class="text-lg font-bold mb-1">2 items for Nhu Huyen</h2>
+                        <span class="text-sm bg-gray-100 text-gray-700 px-2 py-0.5 rounded">New customer</span>
+                    </div>
+
+                    <!-- Utensils -->
+                    <div class="bg-blue-50 text-green-700 p-3 rounded-lg flex items-center space-x-2 mb-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="icon-svg w-5 h-5" style="stroke-width: 2.5px;">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                        </svg>
+                        <span class="text-sm font-semibold">Utensils needed</span>
+                    </div>
+
+                    <!-- Items -->
+                    <div class="space-y-4">
+                        <div class="flex justify-between">
+                            <div>
+                                <span class="font-bold text-gray-800">1 &times; Iced Tea 700ml</span>
+                                <div class="text-sm text-green-600 flex items-center space-x-1">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="icon-svg w-4 h-4">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 11.25v8.25a2.25 2.25 0 01-2.25 2.25H5.25a2.25 2.25 0 01-2.25-2.25v-8.25M12 4.875A2.625 2.625 0 1014.625 7.5H9.375A2.625 2.625 0 1012 4.875zM12 11.25L21 11.25m-18 0L12 11.25" />
+                                    </svg>
+                                    <span>-13,000</span>
+                                </div>
+                            </div>
+                            <span class="font-semibold text-gray-800">13,000</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <div>
+                                <span class="font-bold text-gray-800">1 &times; THAI MIXED NOODLES (FULL TOPPING)</span>
+                                <div class="text-sm text-gray-500">
+                                    <span>utensils (soup spoon, chopsticks, spoon) yes</span>
+                                </div>
+                            </div>
+                            <span class="font-semibold text-gray-800">69,000</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <div>
+                                <span class="text-sm text-gray-500">utensils (soup spoon, chopsticks, spoon)</span>
+                            </div>
+                            <span class="font-semibold text-gray-800">1,000</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Spacer -->
+                <div class="h-3 bg-gray-50"></div>
+
+                <!-- Totals -->
+                <div class="bg-white p-4 space-y-2">
+                    <div class="flex justify-between text-sm">
+                        <span class="text-gray-700">Subtotal</span>
+                        <span class="text-gray-900 font-semibold">70,000đ</span>
+                    </div>
+                    <div class="flex justify-between text-sm">
+                        <span class="text-gray-700">Includes tax (0đ)</span>
+                    </div>
+                    <div class="flex justify-between text-sm">
+                        <span class="text-green-600">Discount</span>
+                        <span class="text-green-600 font-semibold">-3,000</span>
+                    </div>
+                    <div class="flex justify-between text-sm text-green-600">
+                        <span>3,000đ off delivery fee...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 
+        ========================================
+        PUSH NOTIFICATION (NEW)
+        ========================================
+        -->
+        <div id="push-notification" class="absolute top-4 left-4 right-4 bg-white rounded-xl shadow-xl p-4 flex items-center space-x-3 transition-all duration-500 ease-in-out opacity-0 translate-y-[-50px] pointer-events-none" style="z-index: 100;">
+            <div class="flex-shrink-0 w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="w-6 h-6 text-green-600">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+            </div>
+            <div>
+                <h4 class="font-bold text-gray-900">Rescue Successful!</h4>
+                <p id="push-notification-text" class="text-sm text-gray-600">Order GF-271 is ready for a new customer.</p>
+            </div>
+        </div>
+
+        <!-- 
+        ========================================
+        MODAL for Food Rescue
+        ========================================
+        -->
+        <div id="modal-overlay" class="absolute inset-0 bg-black/50 flex justify-center items-end hidden">
+            <div id="modal-content" class="bg-white w-full rounded-t-2xl p-6 shadow-lg">
+                <h2 class="text-xl font-bold text-center mb-2">🍽️ Try Food Rescue?</h2>
+                <p class="text-gray-600 text-center mb-6">
+                    Order **GF-271** was cancelled and is eligible for Food Rescue. Do you want to try reselling it to a new customer at 50% off the original price?
+                </p>
+                <button id="btn-try-rescue" class="w-full bg-green-600 text-white font-bold py-3.5 rounded-lg mb-2 text-lg hover:bg-green-700 transition">
+                    Try Food Rescue
+                </button>
+                <button id="btn-no-thanks" class="w-full bg-gray-200 text-gray-800 font-bold py-3.5 rounded-lg text-lg hover:bg-gray-300 transition">
+                    No Thanks
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- Get all the interactive elements ---
+        const startDemoBtn = document.getElementById('start-demo-btn');
+        const modalOverlay = document.getElementById('modal-overlay');
+        const modalContent = document.getElementById('modal-content');
+        const btnTryRescue = document.getElementById('btn-try-rescue');
+        const btnNoThanks = document.getElementById('btn-no-thanks');
+        
+        // UI elements that change
+        const orderStatusTag = document.getElementById('order-status-tag');
+        const orderStatusTime = document.getElementById('order-status-time');
+        const customerNameEl = document.getElementById('customer-name');
+        
+        // Compensation Box elements
+        const compensationBox = document.getElementById('compensation-box');
+        const compensationText = document.getElementById('compensation-text');
+        const compensationLink = document.getElementById('compensation-link');
+        const compensationIcon = document.getElementById('compensation-icon');
+
+        // New Notification elements
+        const pushNotification = document.getElementById('push-notification');
+        const pushNotificationText = document.getElementById('push-notification-text');
+
+        // Store original state
+        const originalState = {
+            statusTag: 'Cancelled',
+            statusClass: 'text-red-600',
+            statusTime: 'Oct 25, Sat, 18:43',
+            customerName: '2 items for Nhu Huyen',
+            compText: compensationText.textContent,
+            compLinkDisplay: compensationLink.style.display,
+            compIconHTML: compensationIcon.innerHTML
+        };
+
+        const newState = {
+            customerName: 'Maria S.',
+            statusTag: 'Rescued',
+            statusClass: 'text-green-600',
+            statusTime: 'Rescued at 18:45'
+        };
+        
+        // --- Helper function for Text-to-Speech (TTS) ---
+        function speak(text) {
+            // Stop any speaking in progress
+            window.speechSynthesis.cancel();
+            
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US'; 
+            utterance.rate = 0.9;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // --- Demo Control Functions ---
+
+        // Resets the UI to the initial "Cancelled" state
+        function resetDemo() {
+            // Reset modal
+            modalOverlay.classList.add('hidden');
+            
+            // Reset status tag
+            orderStatusTag.textContent = originalState.statusTag;
+            orderStatusTag.classList.remove(newState.statusClass);
+            orderStatusTag.classList.remove('text-blue-600'); // Remove in-progress color
+            orderStatusTag.classList.add(originalState.statusClass);
+            
+            // Reset time and customer
+            orderStatusTime.textContent = originalState.statusTime;
+            customerNameEl.textContent = originalState.customerName;
+
+            // Reset compensation box
+            compensationBox.classList.remove('opacity-50', 'pointer-events-none', 'bg-gray-100', 'bg-green-50');
+            compensationBox.classList.add('bg-blue-50');
+            compensationText.textContent = originalState.compText;
+            compensationLink.style.display = originalState.compLinkDisplay;
+            compensationIcon.innerHTML = originalState.compIconHTML;
+            compensationIcon.classList.remove('text-gray-400', 'text-green-600');
+            compensationIcon.classList.add('text-blue-500');
+
+            // Hide push notification
+            pushNotification.classList.add('opacity-0', 'translate-y-[-50px]', 'pointer-events-none');
+            pushNotification.classList.remove('opacity-100', 'translate-y-0');
+        }
+
+        // Starts the demo flow
+        function startDemo() {
+            resetDemo();
+
+            // 1. Show the modal
+            modalOverlay.classList.remove('hidden');
+            modalContent.classList.add('animate-slide-up');
+            
+            // 2. Play first TTS
+            speak("Order GF-271 was cancelled and is eligible for Food Rescue");
+        }
+        
+        // --- Event Listeners ---
+
+        // Start/Restart button
+        startDemoBtn.addEventListener('click', startDemo);
+
+        // "No Thanks" button
+        btnNoThanks.addEventListener('click', () => {
+            modalOverlay.classList.add('hidden');
+            modalContent.classList.remove('animate-slide-up');
+            window.speechSynthesis.cancel(); // Stop speaking
+        });
+
+        // "Try Food Rescue" button
+        btnTryRescue.addEventListener('click', () => {
+            // 1. Hide the modal
+            modalOverlay.classList.add('hidden');
+            modalContent.classList.remove('animate-slide-up');
+
+            // --- NEW ---
+            // 2. Show an "In Progress" state immediately
+            orderStatusTag.textContent = 'Rescuing...';
+            orderStatusTag.classList.remove(originalState.statusClass);
+            orderStatusTag.classList.add('text-blue-600'); // A neutral "in progress" color
+            orderStatusTime.textContent = 'Attempting to find a customer...';
+
+            // --- NEW: Disable Compensation Box ---
+            compensationBox.classList.add('opacity-50', 'pointer-events-none', 'bg-gray-100');
+            compensationBox.classList.remove('bg-blue-50');
+            compensationText.textContent = 'Please wait... attempting to rescue this order.';
+            compensationLink.style.display = 'none';
+            compensationIcon.classList.remove('text-blue-500');
+            compensationIcon.classList.add('text-gray-400');
+            // --- END NEW ---
+
+            // 3. Wait 5 seconds to simulate the rescue timer
+            setTimeout(() => {
+                // --- EXISTING LOGIC MOVED HERE ---
+                // 4. Play success TTS
+                speak("Success! Order GF-271 was rescued");
+                
+                // --- NEW: Update Compensation Box on Success ---
+                compensationBox.classList.remove('opacity-50', 'pointer-events-none', 'bg-gray-100');
+                compensationBox.classList.add('bg-green-50'); // Success green
+                compensationText.textContent = 'This order was successfully rescued. No compensation claim needed.';
+                compensationLink.style.display = 'none';
+                compensationIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />';
+                compensationIcon.classList.remove('text-gray-400');
+                compensationIcon.classList.add('text-green-600');
+                // --- END NEW ---
+
+                // 5. Update the UI tag to "Rescued"
+                orderStatusTag.textContent = newState.statusTag;
+                orderStatusTag.classList.remove('text-blue-600'); // Remove in-progress color
+                orderStatusTag.classList.add(newState.statusClass);
+                
+                // 6. Update time text
+                orderStatusTime.textContent = newState.statusTime;
+
+                // 7. Update customer name
+                customerNameEl.textContent = `2 items for ${newState.customerName}`;
+                
+                // 8. Show push notification
+                pushNotificationText.textContent = `Ensure GF-271 is ready for pickup.`;
+                pushNotification.classList.remove('opacity-0', 'translate-y-[-50px]', 'pointer-events-none');
+                pushNotification.classList.add('opacity-100', 'translate-y-0');
+                
+                // 9. Auto-hide push notification after 4 seconds
+                setTimeout(() => {
+                    pushNotification.classList.add('opacity-0', 'translate-y-[-50px]', 'pointer-events-none');
+                    pushNotification.classList.remove('opacity-100', 'translate-y-0');
+                }, 4000);
+                // --- END OF MOVED LOGIC ---
+            }, 5000); // 5-second delay
+        });
+
+    </script>
+</body>
+</html>
